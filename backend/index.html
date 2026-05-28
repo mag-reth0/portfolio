@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Magreth - Backend Admin Panel</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; padding: 30px; }
+
+    h1 { color: #0f2027; margin-bottom: 5px; font-size: 1.8rem; }
+    .subtitle { color: #555; margin-bottom: 30px; font-size: 0.95rem; }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 25px;
+    }
+    .tab {
+      padding: 9px 20px; border-radius: 25px; border: none;
+      background: #dce8f0; color: #333; cursor: pointer;
+      font-size: 0.9rem; font-weight: 600; transition: 0.3s;
+    }
+    .tab.active, .tab:hover {
+      background: linear-gradient(135deg, #0f2027, #2c5364);
+      color: white;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: white; padding: 25px; border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08); max-width: 600px;
+      margin-bottom: 20px;
+    }
+    .card h2 { color: #0f2027; margin-bottom: 18px;
+      border-left: 5px solid #a0c4ff; padding-left: 10px; }
+
+    label { font-size: 0.88rem; color: #444; font-weight: 600;
+      display: block; margin-bottom: 4px; }
+    input, textarea {
+      width: 100%; padding: 10px; margin-bottom: 14px;
+      border: 1px solid #ccc; border-radius: 8px;
+      font-size: 0.93rem; font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    button.btn {
+      background: linear-gradient(135deg, #0f2027, #2c5364);
+      color: white; border: none; padding: 11px 25px;
+      border-radius: 8px; cursor: pointer; font-size: 0.95rem;
+      width: 100%; margin-top: 4px; transition: opacity 0.2s;
+    }
+    button.btn:hover { opacity: 0.85; }
+
+    .message { margin-top: 12px; font-weight: bold; font-size: 0.95rem; }
+    .success { color: green; }
+    .error { color: red; }
+
+    .existing {
+      margin-top: 20px; background: #f0f4f8;
+      padding: 15px; border-radius: 10px;
+    }
+    .existing h3 { font-size: 0.95rem; color: #333; margin-bottom: 10px; }
+    .item {
+      background: white; padding: 10px 14px; border-radius: 8px;
+      margin-bottom: 8px; font-size: 0.88rem; color: #444;
+      border-left: 4px solid #2c5364;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>⚙️ Admin Panel</h1>
+  <p class="subtitle">Magreth Dominick Ernest — Update your portfolio from here</p>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('bio')">👤 Bio</button>
+    <button class="tab" onclick="showTab('skills')">🛠 Skills</button>
+    <button class="tab" onclick="showTab('qualifications')">🎓 Qualifications</button>
+    <button class="tab" onclick="showTab('projects')">📁 Projects</button>
+    <button class="tab" onclick="showTab('contact')">📞 Contact</button>
+  </div>
+
+  <!-- BIO PANEL -->
+  <div class="panel active" id="panel-bio">
+    <div class="card">
+      <h2>Update Bio</h2>
+      <label>Full Name</label>
+      <input type="text" id="bio-name" placeholder="Your full name" />
+      <label>Tagline</label>
+      <input type="text" id="bio-tagline" placeholder="e.g. Data Science Student" />
+      <label>About Me</label>
+      <textarea id="bio-text" placeholder="Write something about yourself..."></textarea>
+      <button class="btn" onclick="updateBio()">💾 Update Bio</button>
+      <p class="message" id="bio-msg"></p>
+    </div>
+  </div>
+
+  <!-- SKILLS PANEL -->
+  <div class="panel" id="panel-skills">
+    <div class="card">
+      <h2>Add Skill</h2>
+      <label>Skill Name</label>
+      <input type="text" id="skill-input" placeholder="e.g. Python, SQL, Power BI" />
+      <button class="btn" onclick="addSkill()">➕ Add Skill</button>
+      <p class="message" id="skill-msg"></p>
+      <div class="existing" id="skills-list"></div>
+    </div>
+  </div>
+
+  <!-- QUALIFICATIONS PANEL -->
+  <div class="panel" id="panel-qualifications">
+    <div class="card">
+      <h2>Add Qualification</h2>
+      <label>Title</label>
+      <input type="text" id="qual-title" placeholder="e.g. BSc Data Science" />
+      <label>Institution</label>
+      <input type="text" id="qual-institution" placeholder="e.g. University of Dar es Salaam" />
+      <label>Year</label>
+      <input type="text" id="qual-year" placeholder="e.g. 2025 or In Progress" />
+      <button class="btn" onclick="addQualification()">➕ Add Qualification</button>
+      <p class="message" id="qual-msg"></p>
+      <div class="existing" id="qual-list"></div>
+    </div>
+  </div>
+
+  <!-- PROJECTS PANEL -->
+  <div class="panel" id="panel-projects">
+    <div class="card">
+      <h2>Add Project</h2>
+      <label>Project Title</label>
+      <input type="text" id="proj-title" placeholder="e.g. Sales Dashboard" />
+      <label>Description</label>
+      <textarea id="proj-desc" placeholder="Describe the project..."></textarea>
+      <button class="btn" onclick="addProject()">➕ Add Project</button>
+      <p class="message" id="proj-msg"></p>
+      <div class="existing" id="proj-list"></div>
+    </div>
+  </div>
+
+  <!-- CONTACT PANEL -->
+  <div class="panel" id="panel-contact">
+    <div class="card">
+      <h2>Update Contact</h2>
+      <label>Email</label>
+      <input type="text" id="contact-email" placeholder="your@email.com" />
+      <label>Phone</label>
+      <input type="text" id="contact-phone" placeholder="e.g. 0712069919" />
+      <label>GitHub (optional)</label>
+      <input type="text" id="contact-github" placeholder="github.com/username" />
+      <label>LinkedIn (optional)</label>
+      <input type="text" id="contact-linkedin" placeholder="linkedin.com/in/username" />
+      <button class="btn" onclick="updateContact()">💾 Update Contact</button>
+      <p class="message" id="contact-msg"></p>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000';
+
+    // TAB SWITCHING
+    function showTab(name) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      event.target.classList.add('active');
+      if (name === 'skills') loadSkills();
+      if (name === 'qualifications') loadQualifications();
+      if (name === 'projects') loadProjects();
+    }
+
+    // SHOW MESSAGE
+    function showMsg(id, text, success) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'message ' + (success ? 'success' : 'error');
+    }
+
+    // UPDATE BIO
+    function updateBio() {
+      const name = document.getElementById('bio-name').value;
+      const tagline = document.getElementById('bio-tagline').value;
+      const bio = document.getElementById('bio-text').value;
+      fetch(`${API}/api/bio`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, tagline, bio })
+      })
+      .then(r => r.json())
+      .then(d => showMsg('bio-msg', '✅ ' + d.message, true))
+      .catch(() => showMsg('bio-msg', '❌ Failed to connect', false));
+    }
+
+    // ADD SKILL
+    function addSkill() {
+      const skill = document.getElementById('skill-input').value;
+      fetch(`${API}/api/skills`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ skill })
+      })
+      .then(r => r.json())
+      .then(d => { showMsg('skill-msg', '✅ ' + d.message, true); loadSkills(); })
+      .catch(() => showMsg('skill-msg', '❌ Failed to connect', false));
+    }
+
+    function loadSkills() {
+      fetch(`${API}/api/profile`)
+      .then(r => r.json())
+      .then(d => {
+        const el = document.getElementById('skills-list');
+        el.innerHTML = '<h3>Current Skills:</h3>' +
+          d.skills.map(s => `<div class="item">🛠 ${s}</div>`).join('');
+      });
+    }
+
+    // ADD QUALIFICATION
+    function addQualification() {
+      const title = document.getElementById('qual-title').value;
+      const institution = document.getElementById('qual-institution').value;
+      const year = document.getElementById('qual-year').value;
+      fetch(`${API}/api/qualifications`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, institution, year })
+      })
+      .then(r => r.json())
+      .then(d => { showMsg('qual-msg', '✅ ' + d.message, true); loadQualifications(); })
+      .catch(() => showMsg('qual-msg', '❌ Failed to connect', false));
+    }
+
+    function loadQualifications() {
+      fetch(`${API}/api/profile`)
+      .then(r => r.json())
+      .then(d => {
+        const el = document.getElementById('qual-list');
+        el.innerHTML = '<h3>Current Qualifications:</h3>' +
+          d.qualifications.map(q =>
+            `<div class="item">🎓 ${q.title} — ${q.institution} (${q.year})</div>`
+          ).join('');
+      });
+    }
+
+    // ADD PROJECT
+    function addProject() {
+      const title = document.getElementById('proj-title').value;
+      const description = document.getElementById('proj-desc').value;
+      fetch(`${API}/api/projects`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, description })
+      })
+      .then(r => r.json())
+      .then(d => { showMsg('proj-msg', '✅ ' + d.message, true); loadProjects(); })
+      .catch(() => showMsg('proj-msg', '❌ Failed to connect', false));
+    }
+
+    function loadProjects() {
+      fetch(`${API}/api/profile`)
+      .then(r => r.json())
+      .then(d => {
+        const el = document.getElementById('proj-list');
+        el.innerHTML = '<h3>Current Projects:</h3>' +
+          d.projects.map(p =>
+            `<div class="item">📁 ${p.title} — ${p.description}</div>`
+          ).join('');
+      });
+    }
+
+    // UPDATE CONTACT
+    function updateContact() {
+      const email = document.getElementById('contact-email').value;
+      const phone = document.getElementById('contact-phone').value;
+      const github = document.getElementById('contact-github').value;
+      const linkedin = document.getElementById('contact-linkedin').value;
+      fetch(`${API}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, phone, github, linkedin })
+      })
+      .then(r => r.json())
+      .then(d => showMsg('contact-msg', '✅ ' + d.message, true))
+      .catch(() => showMsg('contact-msg', '❌ Failed to connect', false));
+    }
+  </script>
+
+</body>
+</html>
